@@ -24,14 +24,16 @@ export function JoinSheet({ game, onClose, onConfirmJoin }: JoinSheetProps) {
   const titleId = useId();
   const nameInputId = useId();
   const [playerName, setPlayerName] = useState("");
-  const [joinedSuccess, setJoinedSuccess] = useState(false);
+  const [joinedGameId, setJoinedGameId] = useState<string | null>(null);
+  // Success only shows for the game that was just joined, so opening
+  // another game starts fresh without resetting state in an effect.
+  const joinedSuccess = game !== null && joinedGameId === game.id;
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
     if (game) {
-      setJoinedSuccess(false);
       if (!dialog.open) {
         dialog.showModal();
       }
@@ -79,7 +81,7 @@ export function JoinSheet({ game, onClose, onConfirmJoin }: JoinSheetProps) {
     const ok = onConfirmJoin(game.id, playerName);
     if (!ok) return;
 
-    setJoinedSuccess(true);
+    setJoinedGameId(game.id);
 
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"

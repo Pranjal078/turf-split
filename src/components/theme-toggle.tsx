@@ -24,6 +24,9 @@ export function ThemeToggle() {
   const [renderedScheme, setRenderedScheme] = useState<Scheme>("light");
 
   useEffect(() => {
+    // The scheme is only known in the browser, so read it after mount to
+    // keep the server and first client render the same.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setRenderedScheme(getEffectiveScheme());
 
     const mq = window.matchMedia("(prefers-color-scheme: dark)");

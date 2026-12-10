@@ -13,9 +13,10 @@ type Tab = "upcoming" | "past";
 export default function MyGamesPage() {
   const { games, myGameIds } = useGames();
   const [tab, setTab] = useState<Tab>("upcoming");
+  // Read the clock once per visit so render stays pure.
+  const [now] = useState(() => Date.now());
 
   const { upcoming, past } = useMemo(() => {
-    const now = Date.now();
     const mine = games.filter((g) => myGameIds.includes(g.id));
     return {
       upcoming: mine
@@ -31,7 +32,7 @@ export default function MyGamesPage() {
             new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime()
         ),
     };
-  }, [games, myGameIds]);
+  }, [games, myGameIds, now]);
 
   const list = tab === "upcoming" ? upcoming : past;
 
