@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Join cricket and football games in Kota, Rajasthan and split the turf cost per person.",
     start_url: "/",
     display: "standalone",
-    background_color: "#F6F8F1",
-    theme_color: "#19D36B",
+    background_color: "#0A0D10",
+    theme_color: "#0A0D10",
     orientation: "portrait",
     icons: [
       {

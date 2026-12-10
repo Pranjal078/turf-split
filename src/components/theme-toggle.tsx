@@ -66,7 +66,7 @@ export function ThemeToggle() {
           ? "Switch to light mode"
           : "Switch to dark mode"
       }
-      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-border bg-surface text-ink transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue cursor-pointer"
+      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-border bg-transparent text-ink transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus cursor-pointer"
     >
       {renderedScheme === "dark" ? (
         <Sun className="h-5 w-5" aria-hidden="true" />

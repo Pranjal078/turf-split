@@ -2,8 +2,8 @@
 
 import { useId, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useGames } from "@/components/games-provider";
 import { KOTA_AREAS } from "@/data/seed";
 import { calcPerPlayer, formatINR, toDateKey } from "@/lib/format";
@@ -40,7 +40,7 @@ export default function HostGamePage() {
   // Step 3
   const [totalCost, setTotalCost] = useState(2400);
   const [playersNeeded, setPlayersNeeded] = useState(10);
-  const [hostName, setHostName] = useState("Pranjal Sharma");
+  const [hostName, setHostName] = useState("");
 
   const perPlayer = useMemo(
     () => calcPerPlayer(totalCost, playersNeeded),
@@ -49,6 +49,11 @@ export default function HostGamePage() {
 
   const canProceedStep1 = turfName.trim().length >= 2;
   const canProceedStep2 = Boolean(dateStr && timeStr);
+  const STEP_TITLES = ["Sport and turf", "Date and time", "Cost split"] as const;
+  const fieldClass =
+    "mt-1.5 min-h-[48px] w-full rounded-xl border border-border bg-surface px-3.5 text-[15px] text-ink placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus";
+  const labelClass = "block text-sm font-medium";
+
   const canSubmit = totalCost >= 200 && playersNeeded >= 2 && hostName.trim().length >= 2;
 
   const handlePublish = (e: React.FormEvent) => {
@@ -73,105 +78,59 @@ export default function HostGamePage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+      <section>
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight">
           List a turf
         </h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          Post your Kota turf booking in 3 quick steps. Players pay their split.
+        <p className="mt-1 text-[15px] text-ink-muted">
+          Post your booking and split the cost with players.
         </p>
-      </div>
+      </section>
 
-      {/* Step Indicator */}
-      <ol className="grid grid-cols-3 gap-2" aria-label="Form progress">
-        {[
-          { n: 1, title: "Sport & Turf" },
-          { n: 2, title: "Date & Time" },
-          { n: 3, title: "Cost Split" },
-        ].map((item) => {
-          const active = step === item.n;
-          const completed = step > item.n;
-          return (
+      <div className="space-y-2">
+        <p className="text-[13px] text-ink-muted">
+          Step {step} of 3 · <span className="font-medium text-ink">{STEP_TITLES[step - 1]}</span>
+        </p>
+        <ol className="grid grid-cols-3 gap-1.5" aria-label="Form progress">
+          {[1, 2, 3].map((n) => (
             <li
-              key={item.n}
+              key={n}
+              aria-current={n === step ? "step" : undefined}
               className={cn(
-                "flex items-center gap-2 rounded-2xl border px-3 py-2.5 text-xs font-bold",
-                active
-                  ? "border-ink bg-ink text-base"
-                  : completed
-                    ? "border-football/40 bg-football-tint text-football-ink"
-                    : "border-border bg-surface text-ink-muted"
+                "h-1 rounded-full",
+                n <= step ? "bg-football" : "bg-border"
               )}
             >
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[11px] tabular-nums">
-                {completed ? <Check className="h-3 w-3" aria-hidden="true" /> : item.n}
+              <span className="sr-only">
+                Step {n}: {STEP_TITLES[n - 1]}
+                {n < step ? " (done)" : ""}
               </span>
-              <span className="truncate">{item.title}</span>
             </li>
-          );
-        })}
-      </ol>
-
-      {/* Live Per-Person Price Preview */}
-      <div className="flex items-center justify-between rounded-[22px] border border-border bg-surface-muted px-5 py-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-            Live split preview
-          </p>
-          <p className="mt-0.5 text-xs text-ink-muted tabular-nums">
-            {formatINR(totalCost || 0)} ÷ {playersNeeded || 1} players (rounded up)
-          </p>
-        </div>
-        <div className="text-right">
-          <span className="font-display text-3xl font-extrabold tabular-nums text-ink">
-            {formatINR(perPlayer)}
-          </span>
-          <span className="block text-[11px] font-medium text-ink-muted">
-            per player
-          </span>
-        </div>
+          ))}
+        </ol>
       </div>
 
-      <form
-        onSubmit={handlePublish}
-        className="rounded-[22px] border border-border bg-surface p-5 space-y-5"
-      >
+      <form onSubmit={handlePublish} className="space-y-5">
         {step === 1 && (
           <div className="space-y-4">
-            <fieldset>
-              <legend className="text-sm font-semibold">Choose sport</legend>
-              <div className="mt-2 grid grid-cols-2 gap-3">
-                {(
-                  [
-                    { id: "football", label: "⚽ Football" },
-                    { id: "cricket", label: "🏏 Cricket" },
-                  ] as const
-                ).map((option) => {
-                  const selected = sport === option.id;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => setSport(option.id)}
-                      className={cn(
-                        "min-h-[52px] rounded-2xl border-2 px-4 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue cursor-pointer",
-                        selected
-                          ? option.id === "football"
-                            ? "border-sticker-ink bg-football text-sticker-ink"
-                            : "border-sticker-ink bg-cricket text-sticker-ink"
-                          : "border-border bg-base text-ink hover:bg-surface-muted"
-                      )}
-                    >
-                      {option.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
+            <div>
+              <span className={labelClass} id="sport-label">
+                Sport
+              </span>
+              <SegmentedControl
+                label="Sport"
+                options={[
+                  { id: "football", label: "Football" },
+                  { id: "cricket", label: "Cricket" },
+                ]}
+                value={sport}
+                onChange={setSport}
+                className="mt-1.5"
+              />
+            </div>
 
             <div>
-              <label htmlFor={turfInputId} className="block text-sm font-semibold">
+              <label htmlFor={turfInputId} className={labelClass}>
                 Turf name
               </label>
               <input
@@ -181,19 +140,19 @@ export default function HostGamePage() {
                 value={turfName}
                 onChange={(e) => setTurfName(e.target.value)}
                 placeholder="e.g. Chambal Kickoff Arena"
-                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-base px-3.5 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
+                className={fieldClass}
               />
             </div>
 
             <div>
-              <label htmlFor={areaSelectId} className="block text-sm font-semibold">
+              <label htmlFor={areaSelectId} className={labelClass}>
                 Area in Kota
               </label>
               <select
                 id={areaSelectId}
                 value={area}
                 onChange={(e) => setArea(e.target.value)}
-                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-base px-3.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
+                className={fieldClass}
               >
                 {KOTA_AREAS.map((a) => (
                   <option key={a} value={a}>
@@ -204,8 +163,8 @@ export default function HostGamePage() {
             </div>
 
             <div>
-              <label htmlFor={addressInputId} className="block text-sm font-semibold">
-                Landmark (optional)
+              <label htmlFor={addressInputId} className={labelClass}>
+                Landmark <span className="font-normal text-ink-muted">(optional)</span>
               </label>
               <input
                 id={addressInputId}
@@ -213,22 +172,19 @@ export default function HostGamePage() {
                 value={addressNote}
                 onChange={(e) => setAddressNote(e.target.value)}
                 placeholder="e.g. Near Sector 2 Park"
-                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-base px-3.5 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
+                className={fieldClass}
               />
             </div>
 
-            <div className="flex justify-end pt-2">
-              <Button
-                variant={
-                  sport === "football" ? "stickerFootball" : "stickerCricket"
-                }
-                disabled={!canProceedStep1}
-                onClick={() => setStep(2)}
-              >
-                Next: Date &amp; Time
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </div>
+            <Button
+              variant="primary"
+              size="lg"
+              className="w-full"
+              disabled={!canProceedStep1}
+              onClick={() => setStep(2)}
+            >
+              Continue
+            </Button>
           </div>
         )}
 
@@ -236,8 +192,8 @@ export default function HostGamePage() {
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor={dateInputId} className="block text-sm font-semibold">
-                  Match date
+                <label htmlFor={dateInputId} className={labelClass}>
+                  Date
                 </label>
                 <input
                   id={dateInputId}
@@ -245,12 +201,12 @@ export default function HostGamePage() {
                   required
                   value={dateStr}
                   onChange={(e) => setDateStr(e.target.value)}
-                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-base px-3.5 text-sm tabular-nums text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
+                  className={cn(fieldClass, "tabular-nums")}
                 />
               </div>
 
               <div>
-                <label htmlFor={timeInputId} className="block text-sm font-semibold">
+                <label htmlFor={timeInputId} className={labelClass}>
                   Start time
                 </label>
                 <input
@@ -259,44 +215,38 @@ export default function HostGamePage() {
                   required
                   value={timeStr}
                   onChange={(e) => setTimeStr(e.target.value)}
-                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-base px-3.5 text-sm tabular-nums text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
+                  className={cn(fieldClass, "tabular-nums")}
                 />
               </div>
             </div>
 
             <div>
-              <label
-                htmlFor={durationSelectId}
-                className="block text-sm font-semibold"
-              >
+              <label htmlFor={durationSelectId} className={labelClass}>
                 Duration
               </label>
               <select
                 id={durationSelectId}
                 value={durationMin}
                 onChange={(e) => setDurationMin(Number(e.target.value))}
-                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-base px-3.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
+                className={fieldClass}
               >
-                <option value={60}>60 mins (1 hour)</option>
-                <option value={90}>90 mins (1.5 hours)</option>
-                <option value={120}>120 mins (2 hours)</option>
+                <option value={60}>60 min</option>
+                <option value={90}>90 min</option>
+                <option value={120}>2 hours</option>
               </select>
             </div>
 
-            <div className="flex items-center justify-between pt-2">
-              <Button variant="outline" onClick={() => setStep(1)}>
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
+              <Button variant="outline" size="lg" onClick={() => setStep(1)}>
                 Back
               </Button>
               <Button
-                variant={
-                  sport === "football" ? "stickerFootball" : "stickerCricket"
-                }
+                variant="primary"
+                size="lg"
                 disabled={!canProceedStep2}
                 onClick={() => setStep(3)}
               >
-                Next: Cost Split
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                Continue
               </Button>
             </div>
           </div>
@@ -304,70 +254,76 @@ export default function HostGamePage() {
 
         {step === 3 && (
           <div className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-4">
               <div>
-                <label htmlFor={costInputId} className="block text-sm font-semibold">
+                <label htmlFor={costInputId} className={labelClass}>
                   Total turf cost (₹)
                 </label>
                 <input
                   id={costInputId}
                   type="number"
+                  inputMode="numeric"
                   min={200}
                   step={50}
                   required
                   value={totalCost}
                   onChange={(e) => setTotalCost(Number(e.target.value))}
-                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-base px-3.5 text-sm tabular-nums text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
+                  className={cn(fieldClass, "tabular-nums")}
                 />
               </div>
 
               <div>
-                <label
-                  htmlFor={playersInputId}
-                  className="block text-sm font-semibold"
-                >
-                  Total players needed
+                <label htmlFor={playersInputId} className={labelClass}>
+                  Players needed
                 </label>
                 <input
                   id={playersInputId}
                   type="number"
+                  inputMode="numeric"
                   min={2}
                   max={24}
                   required
                   value={playersNeeded}
                   onChange={(e) => setPlayersNeeded(Number(e.target.value))}
-                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-base px-3.5 text-sm tabular-nums text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
+                  className={cn(fieldClass, "tabular-nums")}
                 />
               </div>
             </div>
 
+            <div
+              aria-live="polite"
+              className="flex items-baseline justify-between rounded-2xl bg-surface px-4 py-3.5 tabular-nums"
+            >
+              <span className="text-sm text-ink-muted">
+                {formatINR(totalCost || 0)} ÷ {playersNeeded || 1} players
+              </span>
+              <span className="text-base font-semibold">
+                {formatINR(perPlayer)} each
+              </span>
+            </div>
+
             <div>
-              <label htmlFor={hostInputId} className="block text-sm font-semibold">
-                Your name (Host)
+              <label htmlFor={hostInputId} className={labelClass}>
+                Your name
               </label>
               <input
                 id={hostInputId}
                 type="text"
                 required
+                autoComplete="name"
                 value={hostName}
                 onChange={(e) => setHostName(e.target.value)}
-                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-base px-3.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
+                placeholder="Shown to players as the host"
+                className={fieldClass}
               />
             </div>
 
-            <div className="flex items-center justify-between pt-2">
-              <Button variant="outline" onClick={() => setStep(2)}>
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
+              <Button variant="outline" size="lg" onClick={() => setStep(2)}>
                 Back
               </Button>
-              <Button
-                type="submit"
-                variant={
-                  sport === "football" ? "stickerFootball" : "stickerCricket"
-                }
-                disabled={!canSubmit}
-              >
-                Publish game
+              <Button type="submit" variant="primary" size="lg" disabled={!canSubmit}>
+                Post game
               </Button>
             </div>
           </div>

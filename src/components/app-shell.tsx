@@ -8,94 +8,86 @@ import { ThemeToggle } from "@/components/theme-toggle";
 
 const NAV_ITEMS = [
   { href: "/", label: "Games", icon: Compass },
-  { href: "/host", label: "List a turf", icon: PlusCircle },
+  { href: "/host", label: "Host", icon: PlusCircle },
   { href: "/my-games", label: "My games", icon: CalendarCheck2 },
 ];
+
+function isActive(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" || pathname.startsWith("/games") : pathname.startsWith(href);
+}
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <div className="min-h-screen flex flex-col bg-base text-ink">
+    <div className="flex min-h-screen flex-col bg-base text-ink">
       <header className="sticky top-0 z-30 border-b border-border bg-base/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-5 py-2.5">
           <Link
             href="/"
-            className="flex items-center gap-2.5 rounded-full py-1 pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
+            className="rounded-md py-2 text-lg font-bold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-sticker-ink bg-football font-display text-lg font-extrabold text-sticker-ink shadow-[2px_2px_0_0_var(--color-sticker-ink)]">
-              T
-            </span>
-            <div className="flex flex-col leading-none">
-              <span className="font-display text-lg font-extrabold tracking-tight">
-                Turf Split
-              </span>
-              <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-ink-muted">
-                <MapPin className="h-3 w-3 text-accent-blue" aria-hidden="true" />
-                Kota, RJ
-              </span>
-            </div>
+            Turf Split
           </Link>
 
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-1.5 sm:flex"
+            className="hidden items-center gap-1 sm:flex"
           >
-            {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-              const active =
-                href === "/" ? pathname === "/" : pathname.startsWith(href);
+            {NAV_ITEMS.map(({ href, label }) => {
+              const active = isActive(pathname, href);
               return (
                 <Link
                   key={href}
                   href={href}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue",
+                    "inline-flex min-h-[40px] items-center rounded-lg px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
                     active
-                      ? "bg-ink text-base"
-                      : "text-ink-muted hover:bg-surface-muted hover:text-ink"
+                      ? "bg-surface-muted font-semibold text-ink"
+                      : "font-medium text-ink-muted hover:text-ink"
                   )}
                 >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
                   {label}
                 </Link>
               );
             })}
           </nav>
 
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            <span className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-border px-3 text-sm font-medium">
+              <MapPin className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+              Kota
+            </span>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-4 pb-24 sm:pb-10">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-5 pt-5 pb-28 sm:pb-12">
         {children}
       </main>
 
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 backdrop-blur-md sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-base pb-[env(safe-area-inset-bottom)] sm:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-3 px-2 py-1.5">
+        <div className="mx-auto grid h-16 max-w-md grid-cols-3">
           {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-            const active =
-              href === "/" ? pathname === "/" : pathname.startsWith(href);
+            const active = isActive(pathname, href);
             return (
               <Link
                 key={href}
                 href={href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-2xl px-2 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue",
+                  "flex flex-col items-center justify-center gap-1 text-xs transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
                   active
-                    ? "bg-surface-muted text-ink"
-                    : "text-ink-muted hover:text-ink"
+                    ? "font-semibold text-ink"
+                    : "font-medium text-ink-muted hover:text-ink"
                 )}
               >
-                <Icon
-                  className={cn(
-                    "h-5 w-5",
-                    active ? "text-football-ink" : "text-ink-muted"
-                  )}
-                  aria-hidden="true"
-                />
+                <Icon className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
                 <span>{label}</span>
               </Link>
             );

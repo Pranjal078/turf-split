@@ -3,25 +3,21 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue disabled:pointer-events-none disabled:opacity-50 min-h-[44px] px-5 text-sm cursor-pointer",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[14px] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
   {
     variants: {
       variant: {
-        stickerFootball:
-          "bg-football text-sticker-ink border-2 border-sticker-ink shadow-[3px_3px_0_0_var(--color-sticker-ink)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_0_var(--color-sticker-ink)] hover:brightness-105",
-        stickerCricket:
-          "bg-cricket text-sticker-ink border-2 border-sticker-ink shadow-[3px_3px_0_0_var(--color-sticker-ink)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_0_var(--color-sticker-ink)] hover:brightness-105",
-        stickerNeutral:
-          "bg-surface text-ink border-2 border-ink shadow-[3px_3px_0_0_var(--color-ink)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_0_var(--color-ink)] hover:bg-surface-muted",
+        /** The one filled action on a screen. */
+        primary: "bg-football text-on-accent hover:brightness-105 active:brightness-95",
         outline:
-          "bg-surface text-ink border border-border hover:bg-surface-muted",
+          "border border-border bg-transparent text-ink hover:bg-surface-muted",
         ghost: "text-ink hover:bg-surface-muted",
-        link: "text-accent-blue underline-offset-4 hover:underline px-2 min-h-[44px]",
+        link: "text-football-ink underline-offset-4 hover:underline px-1",
       },
       size: {
         default: "min-h-[44px] px-5 text-sm",
-        lg: "min-h-[50px] px-6 text-base",
-        sm: "min-h-[44px] px-4 text-xs",
+        lg: "min-h-[52px] px-6 text-base",
+        sm: "min-h-[36px] px-4 text-sm",
         icon: "min-h-[44px] min-w-[44px] p-0",
       },
     },
@@ -49,3 +45,5 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   }
 );
 Button.displayName = "Button";
+
+export { buttonVariants };
