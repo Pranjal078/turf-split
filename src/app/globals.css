@@ -1,26 +1,160 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  color-scheme: light dark;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --base-light: #F6F8F1;
+  --base-dark: #0B140E;
+  --surface-light: #FFFFFF;
+  --surface-dark: #132018;
+  --surface-muted-light: #ECF1E3;
+  --surface-muted-dark: #1B2C22;
+  --ink-light: #0D1B12;
+  --ink-dark: #F2F7F0;
+  --ink-muted-light: #4B5D51;
+  --ink-muted-dark: #A7B8AD;
+  --border-light: #D7E0CB;
+  --border-dark: #273A2E;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --football-light: #19D36B;
+  --football-dark: #19D36B;
+  --football-tint-light: #E6FAEE;
+  --football-tint-dark: #113220;
+  --football-ink-light: #084722;
+  --football-ink-dark: #6EF0A5;
+
+  --cricket-light: #FF7A1A;
+  --cricket-dark: #FF7A1A;
+  --cricket-tint-light: #FFF0E5;
+  --cricket-tint-dark: #381D0B;
+  --cricket-ink-light: #7A2E00;
+  --cricket-ink-dark: #FFB078;
+
+  --accent-blue-light: #3D7BFF;
+  --accent-blue-dark: #6B9BFF;
+  --urgency-light: #FFC93C;
+  --urgency-dark: #FFC93C;
+  --danger-light: #DC2626;
+  --danger-dark: #F87171;
+  --danger-tint-light: #FEE2E2;
+  --danger-tint-dark: #3B1212;
+
+  --color-base: light-dark(var(--base-light), var(--base-dark));
+  --color-surface: light-dark(var(--surface-light), var(--surface-dark));
+  --color-surface-muted: light-dark(var(--surface-muted-light), var(--surface-muted-dark));
+  --color-ink: light-dark(var(--ink-light), var(--ink-dark));
+  --color-ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+  --color-border: light-dark(var(--border-light), var(--border-dark));
+
+  --color-football: light-dark(var(--football-light), var(--football-dark));
+  --color-football-tint: light-dark(var(--football-tint-light), var(--football-tint-dark));
+  --color-football-ink: light-dark(var(--football-ink-light), var(--football-ink-dark));
+
+  --color-cricket: light-dark(var(--cricket-light), var(--cricket-dark));
+  --color-cricket-tint: light-dark(var(--cricket-tint-light), var(--cricket-tint-dark));
+  --color-cricket-ink: light-dark(var(--cricket-ink-light), var(--cricket-ink-dark));
+
+  --color-accent-blue: light-dark(var(--accent-blue-light), var(--accent-blue-dark));
+  --color-urgency: light-dark(var(--urgency-light), var(--urgency-dark));
+  --color-danger: light-dark(var(--danger-light), var(--danger-dark));
+  --color-danger-tint: light-dark(var(--danger-tint-light), var(--danger-tint-dark));
+  --color-sticker-ink: #0D1B12;
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
   }
 }
 
+@theme inline {
+  --color-base: var(--color-base);
+  --color-surface: var(--color-surface);
+  --color-surface-muted: var(--color-surface-muted);
+  --color-ink: var(--color-ink);
+  --color-ink-muted: var(--color-ink-muted);
+  --color-border: var(--color-border);
+
+  --color-football: var(--color-football);
+  --color-football-tint: var(--color-football-tint);
+  --color-football-ink: var(--color-football-ink);
+
+  --color-cricket: var(--color-cricket);
+  --color-cricket-tint: var(--color-cricket-tint);
+  --color-cricket-ink: var(--color-cricket-ink);
+
+  --color-accent-blue: var(--color-accent-blue);
+  --color-urgency: var(--color-urgency);
+  --color-danger: var(--color-danger);
+  --color-danger-tint: var(--color-danger-tint);
+  --color-sticker-ink: var(--color-sticker-ink);
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-base);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native dialog scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background-color: rgb(13 27 18 / 0.58);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Meaningful spring animation for slot dot fill & sheet entry */
+@keyframes slot-pop {
+  0% {
+    transform: scale(0.65);
+  }
+  65% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-slot-pop {
+    animation: slot-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  dialog[open] .sheet-panel {
+    animation: sheet-up 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Hide scrollbars cleanly for horizontal filter/date strips */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
