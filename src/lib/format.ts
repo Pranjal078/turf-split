@@ -40,9 +40,15 @@ export function getDateStripOptions(): Array<{
   key: string;
   label: string;
   sublabel: string;
+  dayNumber: string;
 }> {
   const now = new Date();
-  const options: Array<{ key: string; label: string; sublabel: string }> = [];
+  const options: Array<{
+    key: string;
+    label: string;
+    sublabel: string;
+    dayNumber: string;
+  }> = [];
 
   for (let i = 0; i < 8; i++) {
     const d = new Date(now);
@@ -60,6 +66,7 @@ export function getDateStripOptions(): Array<{
       key,
       label,
       sublabel: dayNum,
+      dayNumber: String(d.getDate()),
     });
   }
 
@@ -85,6 +92,28 @@ export function formatShortTime(startsAt: string): string {
     minute: "2-digit",
     hour12: true,
   });
+}
+
+/** Split a start time into "7:00" and "PM" for the two-line time column. */
+export function formatTimeParts(startsAt: string): { time: string; period: string } {
+  const d = new Date(startsAt);
+  const hours = d.getHours();
+  const period = hours >= 12 ? "PM" : "AM";
+  const h12 = hours % 12 === 0 ? 12 : hours % 12;
+  const minutes = String(d.getMinutes()).padStart(2, "0");
+  return { time: `${h12}:${minutes}`, period };
+}
+
+/** Format a duration in minutes as "60 min" or "2 hr". */
+export function formatDuration(durationMin: number): string {
+  if (durationMin >= 120 && durationMin % 60 === 0) return `${durationMin / 60} hr`;
+  return `${durationMin} min`;
+}
+
+/** Google Maps search link for a turf. */
+export function buildMapsUrl(turfName: string, area: string): string {
+  const query = `${turfName}, ${area}, Kota, Rajasthan`;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
 /** Format human-friendly date label (e.g. "Today, 29 Nov" or "Sun, 30 Nov"). */
@@ -127,21 +156,17 @@ export function getSportTokens(sport: Sport) {
   if (sport === "football") {
     return {
       label: "Football",
-      emoji: "⚽",
       accentBg: "bg-football",
       tintBg: "bg-football-tint",
       inkText: "text-football-ink",
       border: "border-football",
-      dotFilled: "bg-football border-sticker-ink",
     };
   }
   return {
     label: "Cricket",
-    emoji: "🏏",
     accentBg: "bg-cricket",
     tintBg: "bg-cricket-tint",
     inkText: "text-cricket-ink",
     border: "border-cricket",
-    dotFilled: "bg-cricket border-sticker-ink",
   };
 }

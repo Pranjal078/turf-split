@@ -3,23 +3,18 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import {
-  ArrowLeft,
-  Calendar,
-  Clock,
-  MapPin,
-  Share2,
-  UserCheck,
-} from "lucide-react";
+import { ArrowLeft, Calendar, MapPin, Share2, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { JoinSheet } from "@/components/join-sheet";
 import { SlotMeter } from "@/components/slot-meter";
 import { useGames } from "@/components/games-provider";
 import {
+  buildMapsUrl,
   buildWhatsAppShareUrl,
   calcPerPlayer,
   formatDayLabel,
+  formatDuration,
   formatINR,
   formatTimeRange,
   getGameState,
@@ -39,16 +34,14 @@ export default function GameDetailPage() {
 
   if (!game) {
     return (
-      <div className="rounded-[22px] border border-border bg-surface p-8 text-center">
-        <h1 className="font-display text-xl font-extrabold">Game not found</h1>
+      <div className="rounded-2xl bg-surface p-8 text-center">
+        <h1 className="text-xl font-bold">Game not found</h1>
         <p className="mt-1 text-sm text-ink-muted">
           This turf slot may have been removed.
         </p>
-        <div className="mt-5">
-          <Link href="/">
-            <Button variant="stickerNeutral">Back to games</Button>
-          </Link>
-        </div>
+        <Link href="/" className={cn(buttonVariants({ variant: "outline" }), "mt-5")}>
+          Back to games
+        </Link>
       </div>
     );
   }
@@ -58,173 +51,167 @@ export default function GameDetailPage() {
   const perPlayer = calcPerPlayer(game.totalCost, game.playersNeeded);
   const spotsLeft = Math.max(0, game.playersNeeded - game.players.length);
   const isJoined = myGameIds.includes(game.id);
+  const canJoin = (state === "open" || state === "almost_full") && !isJoined;
   const shareUrl = buildWhatsAppShareUrl(
     game,
     typeof window !== "undefined" ? window.location.origin : "https://turfsplit.in"
   );
+  const host = game.players.find((p) => p.isHost);
+  const location = game.addressNote
+    ? `${game.addressNote}, ${game.area}`
+    : game.area;
 
   return (
     <div className="space-y-5">
-      <Link
-        href="/"
-        className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-accent-blue hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        All Kota games
-      </Link>
-
-      {/* Main Game Header Card */}
-      <section className="overflow-hidden rounded-[22px] border border-border bg-surface">
-        <div
-          className={cn(
-            "flex flex-wrap items-center justify-between gap-2 border-b border-border/70 px-5 py-3",
-            tokens.tintBg
-          )}
+      <div className="-mx-2 -mt-2 flex items-center justify-between">
+        <Link
+          href="/"
+          aria-label="Back to games"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
-          <Badge variant={game.sport}>
-            <span aria-hidden="true">{tokens.emoji}</span>
-            {tokens.label}
-          </Badge>
+          <ArrowLeft className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
+        </Link>
+        <span className="text-[15px] font-semibold">Game details</span>
+        <a
+          href={shareUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Share on WhatsApp"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          <Share2 className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+        </a>
+      </div>
 
-          {state === "almost_full" && (
-            <Badge variant="urgency">
-              Only {spotsLeft} {spotsLeft === 1 ? "spot" : "spots"} left
-            </Badge>
-          )}
-          {state === "full" && <Badge variant="full">Full squad</Badge>}
+      <section className="space-y-2">
+        <div className="flex flex-wrap gap-2">
+          <Badge variant={game.sport}>
+            {tokens.label} · {formatDuration(game.durationMin)}
+          </Badge>
+          {isJoined && state !== "cancelled" && <Badge variant="info">You&apos;re in</Badge>}
           {state === "cancelled" && <Badge variant="cancelled">Cancelled</Badge>}
         </div>
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight">
+          {game.turfName}
+        </h1>
+        <p className="text-sm text-ink-muted">Hosted by {game.hostName}</p>
+      </section>
 
-        <div className="p-5 space-y-5">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-            <div>
-              <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
-                {game.turfName}
-              </h1>
-              <p className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted">
-                <MapPin className="h-4 w-4 text-accent-blue" aria-hidden="true" />
-                {game.addressNote}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-border bg-surface-muted px-4 py-3 text-left sm:text-right">
-              <div className="font-display text-3xl font-extrabold leading-none tabular-nums">
-                {formatINR(perPlayer)}
-              </div>
-              <div className="mt-1 text-xs font-medium text-ink-muted">
-                per player · {formatINR(game.totalCost)} total
-              </div>
-            </div>
+      <section aria-label="Game info" className="divide-y divide-border rounded-2xl bg-surface">
+        <div className="grid grid-cols-[20px_minmax(0,1fr)] gap-3 px-4 py-3.5">
+          <Calendar className="mt-0.5 h-5 w-5 text-ink-muted" strokeWidth={1.75} aria-hidden="true" />
+          <div>
+            <p className="text-[15px] font-medium">{formatDayLabel(game.startsAt)}</p>
+            <p className="text-[13px] text-ink-muted tabular-nums">
+              {formatTimeRange(game.startsAt, game.durationMin)}
+            </p>
           </div>
+        </div>
 
-          <div className="grid gap-3 rounded-2xl border border-border bg-base p-4 sm:grid-cols-3">
-            <div className="flex items-center gap-2.5 text-sm">
-              <Calendar className="h-4 w-4 text-accent-blue" aria-hidden="true" />
-              <span className="font-semibold">
-                {formatDayLabel(game.startsAt)}
-              </span>
-            </div>
-            <div className="flex items-center gap-2.5 text-sm tabular-nums">
-              <Clock className="h-4 w-4 text-accent-blue" aria-hidden="true" />
-              <span className="font-semibold">
-                {formatTimeRange(game.startsAt, game.durationMin)}
-              </span>
-            </div>
-            <div className="flex items-center gap-2.5 text-sm">
-              <UserCheck className="h-4 w-4 text-accent-blue" aria-hidden="true" />
-              <span>
-                Hosted by <strong className="font-semibold">{game.hostName}</strong>
-              </span>
-            </div>
-          </div>
-
-          {/* Primary CTAs */}
-          <div className="flex flex-col gap-3 sm:flex-row">
-            {state === "open" || state === "almost_full" ? (
-              isJoined ? (
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="flex-1"
-                  disabled
-                >
-                  You&apos;re in this squad
-                </Button>
-              ) : (
-                <Button
-                  variant={
-                    game.sport === "football"
-                      ? "stickerFootball"
-                      : "stickerCricket"
-                  }
-                  size="lg"
-                  className="flex-1"
-                  onClick={() => setJoinOpen(true)}
-                >
-                  Join game · {formatINR(perPlayer)}
-                </Button>
-              )
-            ) : (
-              <Button variant="outline" size="lg" className="flex-1" disabled>
-                {state === "full" ? "Squad full" : "Match cancelled"}
-              </Button>
-            )}
-
+        <div className="grid grid-cols-[20px_minmax(0,1fr)] gap-3 px-4 py-3.5">
+          <MapPin className="mt-0.5 h-5 w-5 text-ink-muted" strokeWidth={1.75} aria-hidden="true" />
+          <div>
+            <p className="text-[15px] font-medium">{location}</p>
             <a
-              href={shareUrl}
+              href={buildMapsUrl(game.turfName, game.area)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full border-2 border-ink bg-surface px-5 text-sm font-bold text-ink shadow-[3px_3px_0_0_var(--color-ink)] transition-transform hover:bg-surface-muted active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_0_var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
+              className="inline-flex min-h-[32px] items-center text-[13px] font-medium text-football-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
-              <Share2 className="h-4 w-4" aria-hidden="true" />
-              Share to WhatsApp
+              Open in Maps
             </a>
           </div>
         </div>
-      </section>
 
-      {/* Squad Roster */}
-      <section className="rounded-[22px] border border-border bg-surface p-5 space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-lg font-extrabold tracking-tight">
-            Squad ({game.players.length}/{game.playersNeeded})
-          </h2>
-          <span className="text-xs font-semibold text-ink-muted tabular-nums">
-            {spotsLeft === 0 ? "Full" : `${spotsLeft} spots open`}
-          </span>
-        </div>
-
-        <SlotMeter
-          sport={game.sport}
-          filled={game.players.length}
-          total={game.playersNeeded}
-          cancelled={state === "cancelled"}
-        />
-
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {game.players.map((player) => (
-            <li
-              key={player.id}
-              className="flex items-center gap-3 rounded-2xl border border-border bg-base px-3.5 py-2.5"
-            >
-              <span
+        <div className="grid grid-cols-[20px_minmax(0,1fr)] gap-3 px-4 py-3.5">
+          <Users className="mt-0.5 h-5 w-5 text-ink-muted" strokeWidth={1.75} aria-hidden="true" />
+          <div className="min-w-0 space-y-2">
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="text-[15px] font-medium tabular-nums">
+                {game.players.length} of {game.playersNeeded} players
+              </p>
+              <p
                 className={cn(
-                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-sticker-ink text-xs font-extrabold text-sticker-ink",
-                  tokens.accentBg
+                  "text-[13px] font-semibold tabular-nums",
+                  state === "cancelled" || spotsLeft === 0
+                    ? "text-ink-muted"
+                    : tokens.inkText
                 )}
               >
-                {player.initials}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">{player.name}</p>
-                {player.isHost && (
-                  <p className="text-[11px] font-medium text-ink-muted">Host</p>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
+                {state === "cancelled"
+                  ? "Cancelled"
+                  : spotsLeft === 0
+                    ? "Full"
+                    : `${spotsLeft} ${spotsLeft === 1 ? "spot" : "spots"} left`}
+              </p>
+            </div>
+            <SlotMeter
+              sport={game.sport}
+              filled={game.players.length}
+              total={game.playersNeeded}
+              cancelled={state === "cancelled"}
+            />
+            {game.players.length > 0 && (
+              <p className="text-[13px] leading-relaxed text-ink-muted">
+                {game.players
+                  .map((p) => p.name.split(" ")[0] + (p === host ? " (host)" : ""))
+                  .join(", ")}
+              </p>
+            )}
+          </div>
+        </div>
       </section>
+
+      <section aria-labelledby="split-heading" className="space-y-2.5">
+        <h2 id="split-heading" className="text-[15px] font-semibold">
+          Cost split
+        </h2>
+        <dl className="divide-y divide-border rounded-2xl bg-surface px-4 text-[15px] tabular-nums">
+          <div className="flex justify-between py-3">
+            <dt className="text-ink-muted">Turf booking</dt>
+            <dd>{formatINR(game.totalCost)}</dd>
+          </div>
+          <div className="flex justify-between py-3">
+            <dt className="text-ink-muted">Players</dt>
+            <dd>{game.playersNeeded}</dd>
+          </div>
+          <div className="flex justify-between py-3 text-base font-semibold">
+            <dt>Your share</dt>
+            <dd>{formatINR(perPlayer)}</dd>
+          </div>
+        </dl>
+        <p className="text-[13px] text-ink-muted">
+          You pay the host by UPI after you join.
+        </p>
+      </section>
+
+      {/* Sticky join bar: sits above the mobile tab bar, at the bottom of the page on desktop */}
+      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom)+0.75rem)] z-20 -mx-5 border-t border-border bg-base px-5 py-3 sm:bottom-4 sm:mx-0 sm:rounded-2xl sm:border sm:px-4">
+        <div className="flex items-center gap-4">
+          <div className="flex flex-col">
+            <span className="text-xl font-bold tabular-nums">{formatINR(perPlayer)}</span>
+            <span className="text-xs text-ink-muted">per player</span>
+          </div>
+          {canJoin ? (
+            <Button
+              variant="primary"
+              size="lg"
+              className="flex-1"
+              onClick={() => setJoinOpen(true)}
+            >
+              Join game
+            </Button>
+          ) : (
+            <Button variant="outline" size="lg" className="flex-1" disabled>
+              {isJoined && state !== "cancelled"
+                ? "You're in"
+                : state === "full"
+                  ? "Squad full"
+                  : "Match cancelled"}
+            </Button>
+          )}
+        </div>
+      </div>
 
       <JoinSheet
         game={joinOpen ? game : null}

@@ -41,6 +41,8 @@ export function GamesProvider({ children }: { children: React.ReactNode }) {
       if (storedGames) {
         const parsed = JSON.parse(storedGames) as Game[];
         if (Array.isArray(parsed) && parsed.length > 0) {
+          // Saved games live in localStorage, which only exists after mount.
+          // eslint-disable-next-line react-hooks/set-state-in-effect
           setGames(parsed);
         }
       }

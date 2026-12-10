@@ -2,16 +2,22 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { PlusCircle } from "lucide-react";
 import { GameCard } from "@/components/game-card";
 import { JoinSheet } from "@/components/join-sheet";
 import { useGames } from "@/components/games-provider";
-import { Button } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { buttonVariants } from "@/components/ui/button";
 import { getDateStripOptions, toDateKey } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Sport } from "@/types/game";
 
 type SportFilter = "all" | Sport;
+
+const SPORT_OPTIONS = [
+  { id: "all", label: "All" },
+  { id: "football", label: "Football" },
+  { id: "cricket", label: "Cricket" },
+] as const;
 
 export default function HomePage() {
   const { games, myGameIds, joinGame } = useGames();
@@ -41,64 +47,28 @@ export default function HomePage() {
   }, [games, sportFilter, selectedDateKey]);
 
   const selectedDateLabel =
-    dateOptions.find((d) => d.key === selectedDateKey)?.label ?? "today";
+    dateOptions.find((d) => d.key === selectedDateKey)?.label ?? "Today";
 
   return (
     <div className="space-y-5">
-      {/* Compact Hero / Discovery Header */}
-      <section className="flex items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
-            Morning &amp; evening games
-          </h1>
-          <p className="mt-1 text-sm text-ink-muted">
-            Pick a turf in Kota, pay your split, show up and play.
-          </p>
-        </div>
-        <Link href="/host" className="hidden sm:inline-flex">
-          <Button variant="stickerFootball" size="default">
-            <PlusCircle className="h-4 w-4" aria-hidden="true" />
-            List a turf
-          </Button>
-        </Link>
+      <section>
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight">
+          Games near you
+        </h1>
+        <p className="mt-1 text-[15px] text-ink-muted">
+          Join a game and split the turf cost.
+        </p>
       </section>
 
-      {/* Sport Filter Chips */}
-      <section aria-label="Filter by sport" className="flex flex-wrap gap-2">
-        {(
-          [
-            { id: "all", label: "All sports" },
-            { id: "football", label: "⚽ Football" },
-            { id: "cricket", label: "🏏 Cricket" },
-          ] as const
-        ).map((chip) => {
-          const active = sportFilter === chip.id;
-          return (
-            <button
-              key={chip.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setSportFilter(chip.id)}
-              className={cn(
-                "min-h-[44px] rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue cursor-pointer",
-                active
-                  ? chip.id === "football"
-                    ? "border-sticker-ink bg-football text-sticker-ink"
-                    : chip.id === "cricket"
-                      ? "border-sticker-ink bg-cricket text-sticker-ink"
-                      : "border-ink bg-ink text-base"
-                  : "border-border bg-surface text-ink hover:bg-surface-muted"
-              )}
-            >
-              {chip.label}
-            </button>
-          );
-        })}
-      </section>
+      <SegmentedControl
+        label="Filter by sport"
+        options={SPORT_OPTIONS}
+        value={sportFilter}
+        onChange={setSportFilter}
+      />
 
-      {/* Horizontal Date Strip (Today, Tomorrow, next 7 days) */}
       <section aria-label="Filter by date">
-        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+        <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
           {dateOptions.map((d) => {
             const active = d.key === selectedDateKey;
             return (
@@ -106,24 +76,25 @@ export default function HomePage() {
                 key={d.key}
                 type="button"
                 aria-pressed={active}
+                aria-label={`${d.label}, ${d.sublabel}`}
                 onClick={() => setSelectedDateKey(d.key)}
                 className={cn(
-                  "flex min-h-[54px] min-w-[82px] shrink-0 flex-col items-center justify-center rounded-2xl border px-3 py-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue cursor-pointer",
+                  "flex min-h-[56px] min-w-[64px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl px-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus cursor-pointer",
                   active
-                    ? "border-ink bg-ink text-base"
-                    : "border-border bg-surface text-ink hover:bg-surface-muted"
+                    ? "bg-ink text-base"
+                    : "border border-border text-ink hover:bg-surface-muted"
                 )}
               >
-                <span className="text-xs font-bold leading-tight">
-                  {d.label}
-                </span>
                 <span
                   className={cn(
-                    "mt-0.5 text-[11px] tabular-nums",
-                    active ? "text-base/80" : "text-ink-muted"
+                    "text-xs",
+                    active ? "font-medium" : "text-ink-muted"
                   )}
                 >
-                  {d.sublabel}
+                  {d.label}
+                </span>
+                <span className="text-[17px] font-semibold tabular-nums">
+                  {d.dayNumber}
                 </span>
               </button>
             );
@@ -131,34 +102,42 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Game Cards Feed */}
-      <section aria-label="Available games" className="space-y-4">
+      <section aria-labelledby="games-heading">
+        <div className="flex items-baseline justify-between">
+          <h2 id="games-heading" className="text-[15px] font-semibold">
+            {selectedDateLabel}
+          </h2>
+          <span className="text-[13px] text-ink-muted tabular-nums">
+            {filteredGames.length} {filteredGames.length === 1 ? "game" : "games"}
+          </span>
+        </div>
+
         {filteredGames.length === 0 ? (
-          <div className="rounded-[22px] border border-dashed border-border bg-surface p-8 text-center">
-            <p className="font-display text-lg font-bold text-ink">
-              No games {selectedDateLabel.toLowerCase()}. List a turf.
+          <div className="mt-3 rounded-2xl bg-surface p-8 text-center">
+            <p className="text-base font-semibold">
+              No games {selectedDateLabel.toLowerCase()} yet
             </p>
             <p className="mt-1 text-sm text-ink-muted">
-              Booked a slot in Kota? Post it in 30 seconds and split the cost.
+              Booked a turf? Post it and split the cost with players.
             </p>
-            <div className="mt-5 flex justify-center">
-              <Link href="/host">
-                <Button variant="stickerNeutral">
-                  <PlusCircle className="h-4 w-4" aria-hidden="true" />
-                  List a turf
-                </Button>
-              </Link>
-            </div>
+            <Link
+              href="/host"
+              className={cn(buttonVariants({ variant: "outline" }), "mt-5")}
+            >
+              List a turf
+            </Link>
           </div>
         ) : (
-          filteredGames.map((game) => (
-            <GameCard
-              key={game.id}
-              game={game}
-              isJoined={myGameIds.includes(game.id)}
-              onQuickJoin={(g) => setActiveJoinGameId(g.id)}
-            />
-          ))
+          <ul className="mt-1">
+            {filteredGames.map((game) => (
+              <GameCard
+                key={game.id}
+                game={game}
+                isJoined={myGameIds.includes(game.id)}
+                onQuickJoin={(g) => setActiveJoinGameId(g.id)}
+              />
+            ))}
+          </ul>
         )}
       </section>
 

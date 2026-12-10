@@ -3,37 +3,38 @@
 :root {
   color-scheme: light dark;
 
-  --base-light: #F6F8F1;
-  --base-dark: #0B140E;
+  /* Night Match, clean pass. Dark values are the design; light values mirror them. */
+  --base-light: #F4F6F1;
+  --base-dark: #0A0D10;
   --surface-light: #FFFFFF;
-  --surface-dark: #132018;
-  --surface-muted-light: #ECF1E3;
-  --surface-muted-dark: #1B2C22;
-  --ink-light: #0D1B12;
-  --ink-dark: #F2F7F0;
-  --ink-muted-light: #4B5D51;
-  --ink-muted-dark: #A7B8AD;
-  --border-light: #D7E0CB;
-  --border-dark: #273A2E;
+  --surface-dark: #12171C;
+  --surface-muted-light: #EBEFE6;
+  --surface-muted-dark: #182027;
+  --surface-raised-light: #FFFFFF;
+  --surface-raised-dark: #232B33;
+  --ink-light: #0A0D10;
+  --ink-dark: #F2F5F7;
+  --ink-muted-light: #5A6470;
+  --ink-muted-dark: #8C98A4;
+  --border-light: #D9DFD3;
+  --border-dark: #1C232A;
 
-  --football-light: #19D36B;
-  --football-dark: #19D36B;
-  --football-tint-light: #E6FAEE;
-  --football-tint-dark: #113220;
-  --football-ink-light: #084722;
-  --football-ink-dark: #6EF0A5;
+  --football-light: #C8F53C;
+  --football-dark: #C8F53C;
+  --football-tint-light: #EEF8D0;
+  --football-tint-dark: #1E2610;
+  --football-ink-light: #4A6300;
+  --football-ink-dark: #C8F53C;
 
-  --cricket-light: #FF7A1A;
-  --cricket-dark: #FF7A1A;
-  --cricket-tint-light: #FFF0E5;
-  --cricket-tint-dark: #381D0B;
-  --cricket-ink-light: #7A2E00;
-  --cricket-ink-dark: #FFB078;
+  --cricket-light: #FF7A2F;
+  --cricket-dark: #FF7A2F;
+  --cricket-tint-light: #FFEADF;
+  --cricket-tint-dark: #2E1A0F;
+  --cricket-ink-light: #B34A0E;
+  --cricket-ink-dark: #FF9A5C;
 
-  --accent-blue-light: #3D7BFF;
-  --accent-blue-dark: #6B9BFF;
-  --urgency-light: #FFC93C;
-  --urgency-dark: #FFC93C;
+  --focus-light: #0A0D10;
+  --focus-dark: #F2F5F7;
   --danger-light: #DC2626;
   --danger-dark: #F87171;
   --danger-tint-light: #FEE2E2;
@@ -42,6 +43,7 @@
   --color-base: light-dark(var(--base-light), var(--base-dark));
   --color-surface: light-dark(var(--surface-light), var(--surface-dark));
   --color-surface-muted: light-dark(var(--surface-muted-light), var(--surface-muted-dark));
+  --color-surface-raised: light-dark(var(--surface-raised-light), var(--surface-raised-dark));
   --color-ink: light-dark(var(--ink-light), var(--ink-dark));
   --color-ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
   --color-border: light-dark(var(--border-light), var(--border-dark));
@@ -54,11 +56,11 @@
   --color-cricket-tint: light-dark(var(--cricket-tint-light), var(--cricket-tint-dark));
   --color-cricket-ink: light-dark(var(--cricket-ink-light), var(--cricket-ink-dark));
 
-  --color-accent-blue: light-dark(var(--accent-blue-light), var(--accent-blue-dark));
-  --color-urgency: light-dark(var(--urgency-light), var(--urgency-dark));
+  --color-focus: light-dark(var(--focus-light), var(--focus-dark));
   --color-danger: light-dark(var(--danger-light), var(--danger-dark));
   --color-danger-tint: light-dark(var(--danger-tint-light), var(--danger-tint-dark));
-  --color-sticker-ink: #0D1B12;
+  /* Text on a volt or orange fill */
+  --color-on-accent: #0A0D10;
 
   &:has(> head > meta[name="color-scheme"][content="dark"]) {
     color-scheme: dark;
@@ -73,6 +75,7 @@
   --color-base: var(--color-base);
   --color-surface: var(--color-surface);
   --color-surface-muted: var(--color-surface-muted);
+  --color-surface-raised: var(--color-surface-raised);
   --color-ink: var(--color-ink);
   --color-ink-muted: var(--color-ink-muted);
   --color-border: var(--color-border);
@@ -85,20 +88,19 @@
   --color-cricket-tint: var(--color-cricket-tint);
   --color-cricket-ink: var(--color-cricket-ink);
 
-  --color-accent-blue: var(--color-accent-blue);
-  --color-urgency: var(--color-urgency);
+  --color-focus: var(--color-focus);
   --color-danger: var(--color-danger);
   --color-danger-tint: var(--color-danger-tint);
-  --color-sticker-ink: var(--color-sticker-ink);
+  --color-on-accent: var(--color-on-accent);
 
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
   background-color: var(--color-base);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 .tabular-nums {
@@ -111,25 +113,13 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background-color: rgb(13 27 18 / 0.58);
+  background-color: rgb(10 13 16 / 0.6);
   backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
-/* Meaningful spring animation for slot dot fill & sheet entry */
-@keyframes slot-pop {
-  0% {
-    transform: scale(0.65);
-  }
-  65% {
-    transform: scale(1.18);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
+/* Sheet entry */
 @keyframes sheet-up {
   from {
     opacity: 0;
@@ -142,8 +132,8 @@ dialog::backdrop {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .animate-slot-pop {
-    animation: slot-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  .bar-fill {
+    transition: width 200ms ease-out;
   }
 
   dialog[open] .sheet-panel {
